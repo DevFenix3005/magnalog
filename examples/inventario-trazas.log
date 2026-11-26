@@ -1,0 +1,40 @@
+2026-11-25 14:38:04,011 - [INFO] - gateway.py - Solicitud de reserva recibida para el pedido ORD-1051
+2026-11-25 14:38:04,123 - [DEBUG] - pedidos.py - Pedido con dos productos enviado a inventario
+2026-11-25 14:38:05,505 - [WARN] - inventario.py - El almacén MX-01 sigue sin responder
+2026-11-25 14:38:06,010 - [ERROR] - inventario.py - Falló la consulta de existencias del SKU-778
+Traceback (most recent call last):
+  File "/srv/pedidos/inventario.py", line 87, in consultar_existencias
+    return cliente.obtener_stock(sku)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/pedidos/almacen.py", line 51, in obtener_stock
+    raise TimeoutError(f"El almacén {self.codigo} no respondió en 2000 ms")
+TimeoutError: El almacén MX-01 no respondió en 2000 ms
+2026-11-25 14:38:06,024 - [INFO] - reintentos.py - Reintento 1 de 3 programado en 55 segundos
+2026-11-25 14:39:01,100 - [DEBUG] - inventario.py - Respuesta de existencias recibida desde MX-01
+2026-11-25 14:39:01,118 - [ERROR] - inventario.py - Respuesta inválida para el SKU-778
+Traceback (most recent call last):
+  File "/srv/pedidos/inventario.py", line 102, in interpretar_stock
+    return int(respuesta["disponible"])
+               ~~~~~~~~~^^^^^^^^^^^^^^
+KeyError: 'disponible'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/srv/pedidos/reintentos.py", line 63, in procesar
+    unidades = interpretar_stock(respuesta)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/pedidos/inventario.py", line 104, in interpretar_stock
+    raise ValueError("La respuesta del almacén no incluye existencias disponibles") from error
+ValueError: La respuesta del almacén no incluye existencias disponibles
+2026-11-25 14:39:01,119 - [WARN] - reintentos.py - Reintento 2 de 3 programado con una consulta nueva
+2026-11-25 14:40:08,220 - [INFO] - inventario.py - Existencias confirmadas para el SKU-778
+2026-11-25 14:40:08,251 - [ERROR] - reservas.py - La base de datos rechazó una reserva duplicada
+Traceback (most recent call last):
+  File "/srv/pedidos/reservas.py", line 74, in confirmar
+    guardar_reserva(pedido_id, sku)
+  File "/srv/pedidos/reservas.py", line 44, in guardar_reserva
+    conexion.execute(CREAR_RESERVA, (pedido_id, sku))
+sqlite3.IntegrityError: UNIQUE constraint failed: reservas.pedido_id, reservas.sku
+2026-11-25 14:40:08,260 - [WARN] - reservas.py - Se conservará la reserva previa del pedido ORD-1051
+2026-11-25 14:40:09,014 - [INFO] - pedidos.py - Pedido ORD-1051 confirmado con la reserva existente

@@ -1,0 +1,72 @@
+name: Pruebas y ejecutables
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Pruebas y compilación (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            executable: dist/magnalog
+          - os: windows-latest
+            platform: windows
+            executable: dist/magnalog.exe
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instalar Poetry
+        run: pipx install poetry==2.5.2
+
+      - name: Configurar Python y la caché de Poetry
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: poetry
+          cache-dependency-path: poetry.lock
+
+      - name: Instalar dependencias de Qt en Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libegl1 libgl1 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxkbcommon-x11-0
+
+      - name: Instalar dependencias del proyecto
+        run: |
+          poetry env use python
+          poetry install --no-interaction
+
+      - name: Ejecutar pruebas en Linux
+        if: runner.os == 'Linux'
+        env:
+          QT_QPA_PLATFORM: xcb
+        run: xvfb-run -a poetry run poe test
+
+      - name: Ejecutar pruebas en Windows
+        if: runner.os == 'Windows'
+        run: poetry run poe test
+
+      - name: Compilar ejecutable
+        run: poetry run poe build
+
+      - name: Subir ejecutable
+        uses: actions/upload-artifact@v7
+        with:
+          name: magnalog-${{ matrix.platform }}
+          path: ${{ matrix.executable }}
+          if-no-files-found: error

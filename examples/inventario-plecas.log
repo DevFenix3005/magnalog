@@ -1,0 +1,12 @@
+2026-11-25 14:31:58,042|INFO|gateway.py|Solicitud de compra recibida para el pedido ORD-1042
+2026-11-25 14:31:58,157|DEBUG|pedidos.py|Productos del pedido validados: SKU-778 x 2
+2026-11-25 14:31:59,215|DEBUG|inventario.py|Consultando existencias en el almacén MX-01
+2026-11-25 14:32:00,270|WARN|inventario.py|La consulta superó el umbral de 800 ms
+2026-11-25 14:32:01,319|ERROR|inventario.py|TimeoutError: el almacén MX-01 no respondió
+2026-11-25 14:32:01,47|WARN|reintentos.py|Reintento 1 de 3 programado para el pedido ORD-1042
+2026-11-25 14:32:02,102|DEBUG|reintentos.py|Pedido enviado a la cola de reintentos
+2026-11-25 14:32:03,541|ERROR|pagos.py|Se pospuso el cobro porque el inventario sigue sin confirmar
+2026-11-25 14:33:02,009|INFO|inventario.py|Se restableció la conexión con el almacén MX-01
+2026-11-25 14:33:02,312|INFO|pedidos.py|Se reservaron 2 unidades de SKU-778
+2026-11-25 14:33:03,071|INFO|pagos.py|Cobro confirmado para el pedido ORD-1042
+2026-11-25 14:34:00,015|INFO|metricas.py|Incidente cerrado, 1 pedido recuperado

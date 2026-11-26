@@ -1,0 +1,12 @@
+{"timestamp":"2026-11-25T14:31:58.042Z","level":"INFO","filename":"gateway.py","message":"Solicitud de compra recibida para el pedido ORD-1042","context":{"order_id":"ORD-1042","route":"POST /pedidos"}}
+{"timestamp":"2026-11-25T14:31:58.157Z","level":"DEBUG","filename":"pedidos.py","message":"Productos del pedido validados: SKU-778 x 2","context":{"sku":"SKU-778","quantity":2}}
+{"timestamp":"2026-11-25T14:31:59.215Z","level":"DEBUG","filename":"inventario.py","message":"Consultando existencias en el almacén MX-01","context":{"warehouse":"MX-01"}}
+{"timestamp":"2026-11-25T14:32:00.270Z","level":"WARN","filename":"inventario.py","message":"La consulta superó el umbral de 800 ms","context":{"threshold_ms":800}}
+{"timestamp":"2026-11-25T14:32:01.319Z","level":"ERROR","filename":"inventario.py","message":"TimeoutError: el almacén MX-01 no respondió","context":{"warehouse":"MX-01","exception":"TimeoutError","timeout_ms":2000}}
+{"timestamp":"2026-11-25T14:32:01.47Z","level":"WARN","filename":"reintentos.py","message":"Reintento 1 de 3 programado para el pedido ORD-1042","context":{"attempt":1,"max_attempts":3}}
+{"timestamp":"2026-11-25T14:32:02.102Z","level":"DEBUG","filename":"reintentos.py","message":"Pedido enviado a la cola de reintentos"}
+{"timestamp":"2026-11-25T14:32:03.541Z","level":"ERROR","filename":"pagos.py","message":"Se pospuso el cobro porque el inventario sigue sin confirmar"}
+{"timestamp":"2026-11-25T14:33:02.009Z","level":"INFO","filename":"inventario.py","message":"Se restableció la conexión con el almacén MX-01"}
+{"timestamp":"2026-11-25T14:33:02.312Z","level":"INFO","filename":"pedidos.py","message":"Se reservaron 2 unidades de SKU-778"}
+{"timestamp":"2026-11-25T14:33:03.071Z","level":"INFO","filename":"pagos.py","message":"Cobro confirmado para el pedido ORD-1042"}
+{"timestamp":"2026-11-25T14:34:00.015Z","level":"INFO","filename":"metricas.py","message":"Incidente cerrado, 1 pedido recuperado","context":{"recovered_orders":1}}

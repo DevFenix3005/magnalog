@@ -1,0 +1,60 @@
+[project]
+name = "magnalog"
+version = "0.1.0"
+description = "Visor y analizador de archivos de logs"
+authors = [
+    {name = "Roberto D. Cazarin",email = "robertodmngzczrn@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic (>=2.14.4,<3.0.0)",
+    "pyqt6 (>=6.7,<7)",
+    "dependency-injector (>=4.49.1,<5.0.0)"
+]
+
+[project.scripts]
+magnalog = "magnalog.__main__:main"
+
+[tool.poetry]
+packages = [{include = "magnalog", from = "src"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "poethepoet (>=0.49.0,<0.50.0)",
+    "ruff (>=0.17.6,<0.18.0)",
+    "mypy (>=2.4.1,<3.0.0)",
+    "pytest (>=9.2.0,<10.0.0)",
+    "pytest-qt (>=4.5.0,<5.0.0)",
+    "pyclean (>=3.7.0,<4.0.0)",
+    "pyinstaller (>=6.22.3,<7.0.0) ; python_version < \"3.16\""
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.poe.tasks]
+run = { cmd = "python -m magnalog", env = { PYTHONPATH = "${POE_ROOT}/src" }, help = "Inicia la aplicación de escritorio" }
+format = { cmd = "ruff format .", help = "Aplica el formato de Ruff" }
+format-check = { cmd = "ruff format --check .", help = "Comprueba el formato con Ruff" }
+lint = { cmd = "ruff check .", help = "Revisa el código con Ruff" }
+test = { cmd = "pytest", env = { PYTHONPATH = "${POE_ROOT}/src", QT_QPA_PLATFORM = { default = "offscreen" } }, help = "Ejecuta las pruebas con pytest" }
+clean = { cmd = "pyclean src tests", help = "Limpia el bytecode de Python en src y tests" }
+
+[tool.poe.tasks.build]
+help = "Compila la aplicación en un ejecutable independiente (Windows/Linux)"
+# Dependency Injector carga estos módulos desde sus extensiones compiladas.
+cmd = """
+pyinstaller --noconfirm --onefile --windowed --paths src --name magnalog
+    --icon assets/magnalog.ico
+    --hidden-import dependency_injector.errors
+    --hidden-import dependency_injector.wiring
+    --hidden-import asyncio
+    --hidden-import configparser
+    src/magnalog/__main__.py
+"""
