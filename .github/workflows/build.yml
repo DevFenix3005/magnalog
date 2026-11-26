@@ -54,7 +54,7 @@ jobs:
       - name: Ejecutar pruebas en Linux
         if: runner.os == 'Linux'
         env:
-          QT_QPA_PLATFORM: xcb
+          QT_QPA_PLATFORM: offscreen
         run: xvfb-run -a poetry run poe test
 
       - name: Ejecutar pruebas en Windows
