@@ -3,6 +3,7 @@ name: Pruebas y ejecutables
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -70,3 +71,51 @@ jobs:
           name: magnalog-${{ matrix.platform }}
           path: ${{ matrix.executable }}
           if-no-files-found: error
+          overwrite: true
+
+  release:
+    name: Publicar versión
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+
+    steps:
+      - name: Descargar ejecutable de Linux
+        uses: actions/download-artifact@v8
+        with:
+          name: magnalog-linux
+          path: release/linux
+
+      - name: Descargar ejecutable de Windows
+        uses: actions/download-artifact@v8
+        with:
+          name: magnalog-windows
+          path: release/windows
+
+      - name: Empaquetar ejecutable de Linux
+        shell: bash
+        run: |
+          chmod +x release/linux/magnalog
+          tar -czf release/magnalog-linux.tar.gz -C release/linux magnalog
+
+      - name: Publicar en GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          published=$(gh release view "$GITHUB_REF_NAME" --json isDraft,assets,url \
+            --jq 'select(.isDraft == false and any(.assets[]; .name == "magnalog.exe") and any(.assets[]; .name == "magnalog-linux.tar.gz")) | .url' \
+            2>/dev/null || true)
+          if [[ -n "$published" ]]; then
+            echo "Versión publicada en $published"
+            exit 0
+          fi
+
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag --title "MagnaLog $GITHUB_REF_NAME" --generate-notes \
+            release/windows/magnalog.exe release/magnalog-linux.tar.gz
